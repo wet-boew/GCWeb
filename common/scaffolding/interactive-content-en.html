@@ -1,18 +1,13 @@
 ---
 {
-"title": "Embedded and interactive content - Scaffolding",
+"title": "Embedded and interactive content",
 "language": "en",
-"altLangPage": "interactive-Content-fr.html",
-"breadcrumbs":
-[
-	{
-	"title": "GCWeb home",
-	"link": "https://wet-boew.github.io/GCWeb/index-en.html",
-	},
-],
-"dateModified": "2024-03-26",
+"altLangPage": "interactive-content-fr.html",
+"dateModified": "2026-12-08"
 }
 ---
+
+<div class="wb-prettify all-pre"></div>
 
 <h2>The <code>picture</code>, <code>source</code> and <code>img</code> element</h2>
 <h3>Valid image source</h3>
@@ -77,38 +72,27 @@
 </pre>
 
 <h2>The <code>iframe</code> element</h2>
-<iframe src="https://www.canada.ca/en.html" title="The official website of the Government of Canada" width="700px" height="500px"></iframe>
-<pre><code>&lt;iframe src="https://www.canada.ca/en.html" title="The official website of the Government of Canada" width="700px" height="500px"&gt;&lt;/iframe&gt;</code></pre>
+<iframe src="table-en.html" title="A page to display the table element and its various attributes" width="700px" height="500px"></iframe>
+<pre><code>&lt;iframe src="table-en.html" title="A page to display the table element and its various attributes" width="700px" height="500px"&gt;&lt;/iframe&gt;</code></pre>
 
 <h2>The <code>embed</code> element</h2>
-<p>Keep in mind that most modern browsers have deprecated and removed support for browser plug-ins, so relying upon <embed> is generally not wise if you want your site to be operable on the average user's browser.
-
-Accessibility concerns: Use the title attribute on an embed element to label its content so that people navigating with assistive technology such as a screen reader can understand what it contains. The title's value should concisely describe the embedded content. Without a title, they may not be able to determine what its embedded content is. This context shift can be confusing and time-consuming, especially if the embed element contains interactive content like video or audio.</p>
+<div class="alert alert-warning">
+<p>Most modern browsers have deprecated and removed support for browser plug-ins, so relying upon <code>&lt;embed&gt;</code> is generally not wise if you want your site to be operable on the average user's browser. We do not recommend its usage.</p>
+</div>
+<p>Accessibility concerns: an embed element should always have an accessible name to label its content so that people navigating with assistive technology such as a screen reader can understand what it contains. The accessible name's value should concisely describe the embedded content. Without an accessible name, they may not be able to determine what its embedded content is. This context shift can be confusing and time-consuming, especially if the embed element contains interactive content like video or audio. An accessible name can be a <code>title</code> attribute or a <code>aria-label</code> attribute for example.</p>
 
 <h3>An embedded image</h3>
-<embed type="image/jpg" src="img/input-image-sample.jpg" width="300" height="200">
-<pre><code>&lt;embed type="image/jpg" src="img/input-image-sample.jpg" width="300" height="200"&gt;</code></pre>
-
-<h3>An embedded HTML page</h3>
-<embed type="text/html" src="https://www.canada.ca/en.html" width="500" height="200">
-<pre><code>&lt;embed type="text/html" src="https://www.canada.ca/en.html" width="500" height="200"&gt;</code></pre>
-
-<h3>An embedded video</h3>
-<embed type="video/webm" src="https://wet-boew.github.io/wet-boew-attachments/videos/video1-en.webm" width="400" height="300">
-<pre><code>&lt;embed type="video/webm" src="https://wet-boew.github.io/wet-boew-attachments/videos/video1-en.webm" width="400" height="300"&gt;</code></pre>
+<embed type="image/jpg" src="img/input-image-sample.jpg" width="300" height="200" title="Building of the parliament of Canada">
+<pre><code>&lt;embed type="image/jpg" src="img/input-image-sample.jpg" width="300" height="200" title="Building of the parliament of Canada"&gt;</code></pre>
 
 <h2>The <code>object</code> element</h2>
+<div class="alert alert-warning">
+<p>Most modern browsers have deprecated and removed support for browser plug-ins, so relying upon <code>&lt;object&gt;</code> is generally not wise if you want your site to be operable on the average user's browser. We do not recommend its usage.</p>
+</div>
+
 <h3>An embedded image</h3>
-<object data="img/input-image-sample.jpg" width="300" height="200"></object>
-<pre><code>&lt;object data="img/input-image-sample.jpg" width="300" height="200"&gt;&lt;/object&gt;</code></pre>
-
-<h3>An embedded HTML page</h3>
-<object data="https://www.canada.ca/en.html" width="500" height="200"></object>
-<pre><code>&lt;object type="text/html" src="https://www.canada.ca/en.html" width="500" height="200"&gt;&lt;/object&gt;</code></pre>
-
-<h3>An embedded video</h3>
-<object data="https://wet-boew.github.io/wet-boew-attachments/videos/video1-en.webm" width="400" height="300"></object>
-<pre><code>&lt;object data="https://wet-boew.github.io/wet-boew-attachments/videos/video1-en.webm" width="400" height="300"&gt;&lt;/object&gt;</code></pre>
+<object data="img/input-image-sample.jpg" width="300" height="200" title="Building of the parliament of Canada"></object>
+<pre><code>&lt;object data="img/input-image-sample.jpg" width="300" height="200" title="Building of the parliament of Canada"&gt;&lt;/object&gt;</code></pre>
 
 <h2>The <code>video</code> element</h2>
 <video controls>
@@ -169,9 +153,9 @@ usemap="#planetmap"&gt;
 
 &lt;map name="planetmap"&gt;
 &lt;area shape="rect" coords="0,0,82,126" href="img/sun.gif" alt="Sun"&gt;
-&lt;area shape="circle" coords="90,58,3" href="img/mercury.gif" alt="Mercury";
-&lt;area shape="circle" coords="124,58,8" href="img/venus.gif" alt="Venus";
-&lt;map name="planetmap"&gt;
+&lt;area shape="circle" coords="90,58,3" href="img/mercury.gif" alt="Mercury"&gt;
+&lt;area shape="circle" coords="124,58,8" href="img/venus.gif" alt="Venus"&gt;
+&lt;/map&gt;
 </code>
 </pre>
 
@@ -231,7 +215,7 @@ usemap="#planetmap"&gt;
 
 <pre>
 <code>&lt;svg width="100" height="100"&gt;
-&lt;circle cx="50" r="40" stroke="red" stroke-width="5" fill="blue" /&gt;
+&lt;circle cx="50" cy="50" r="40" stroke="red" stroke-width="5" fill="blue" /&gt;
 &lt;/svg&gt;
 </code>
 </pre>
@@ -308,12 +292,12 @@ Your browser does not support the canvas tag.
 </script>
 
 <pre>
-<code>&lt;button onclick="showContent()"&gt;
-Show hidden content
-&lt;/button&gt;
+<code>&lt;button onclick="showContent()"&gt;Append hidden content&lt;/button&gt;
+
+&lt;div id="content"&gt;&lt;/div&gt;
 
 &lt;template&gt;
-	&lt;h2&gt;Hidden Image&lt;/h2&gt;
+	&lt;h3&gt;Hidden image&lt;/h3&gt;
 	&lt;img src="img/input-image-sample.jpg" width="300" height="200"&gt;
 &lt;/template&gt;
 
@@ -361,8 +345,12 @@ Fill template
 </script>
 
 <pre>
-<code>&lt;template&gt;
-	&lt;h1&gt;&lt;slot name="heading"&gt;&lt;/slot&gt;&lt;/h1&gt;
+<code>&lt;button onclick="fillTemplate()"&gt;
+Fill template
+&lt;/button&gt;
+
+&lt;template id="slotTemplate"&gt;
+	&lt;h3&gt;&lt;slot name="heading"&gt;&lt;/slot&gt;&lt;/h3&gt;
 	&lt;dl&gt;
 		&lt;dt&gt;&lt;slot name="term-1"&gt;&lt;/slot&gt;&lt;/dt&gt;
 		&lt;dd&gt;&lt;slot name="description-1"&gt;&lt;/slot&gt;&lt;/dd&gt;
@@ -380,13 +368,11 @@ Fill template
 &lt;/div&gt;
 
 &lt;script&gt;
-	function fillTemplate() {
-		var dlTemplate = document.querySelector('template').content;
-		var divs = document.querySelectorAll('.slotDiv');
-		divs.forEach(function(div){
+	function fillTemplate(){
+		var dlTemplate = document.querySelector('#slotTemplate').content;
+		var div = document.querySelector('.slotDiv');
 		div.attachShadow({  mode: 'open' }).appendChild(
-		dlTemplate.cloneNode(true))
-		});
+		dlTemplate.cloneNode(true));
 	}
 &lt;/script&gt;
 </code>

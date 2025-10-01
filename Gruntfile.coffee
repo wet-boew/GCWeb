@@ -1196,7 +1196,7 @@ module.exports = (grunt) ->
 						"!_data/**"
 
 						# Binary files
-						"!**/*.{jpg,png,ico}"
+						"!**/*.{jpg,png,gif,ico}"
 						"!**/*.{eot,ttf,woff}"
 						"!**/*.odt"
 						"!.DS_Store"
