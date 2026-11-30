@@ -20,10 +20,10 @@
 		"en": "Documentation on how to use the elements of the feedback area.",
 		"fr": "Documentation sur l'utilisation des éléments de la zone commentaires."
 	},
-	"modified": "2026-03-16",
+	"modified": "2026-11-30",
 	"componentName": "feedback",
 	"status": "stable",
-	"version": "2.0.3",
+	"version": "2.0.4",
 	"pages": {
 		"docs": [
 			{
@@ -204,7 +204,7 @@
 				"en": "https://design.canada.ca/feedback/index.html",
 				"fr": "https://conception.canada.ca/retroaction/index.html"
 			},
-			"iteration": "_:iteration_pft_4",
+			"iteration": "_:iteration_pft_5",
 			"example": [
 				{
 					"en": {
@@ -224,6 +224,10 @@
 				"_:implement_pft_mws_author"
 			],
 			"history": [
+				{
+					"en": "November 2026 - Yes and No buttons: Removed flexbox from the fieldset and use the md column widths at all larger screen sizes, so the buttons stay beside the question in Safari.",
+					"fr": "Novembre 2026 - Boutons Oui et Non&nbsp;: Retrait de flexbox du fieldset et utilisation des largeurs de colonnes md sur tous les grands écrans, pour que les boutons restent à côté de la question dans Safari."
+				},
 				{
 					"en": "March 2026 - PII Modal popup: Updated the popup text, removed the 'Submit comment' button if PII detected",
 					"fr": "Mars 2026 - Fenêtre modale de gestion des données personnelles : Le texte de la fenêtre a été mis à jour et le bouton « Envoyer un commentaire » a été supprimé si des données personnelles étaient détectées"
@@ -252,7 +256,7 @@
 				"en": "https://design.canada.ca/feedback/index.html",
 				"fr": "https://conception.canada.ca/retroaction/index.html"
 			},
-			"iteration": "_:iteration_pft_4",
+			"iteration": "_:iteration_pft_5",
 			"example": [
 				{
 					"en": {
@@ -272,6 +276,10 @@
 				"_:implement_pft_mws_author"
 			],
 			"history": [
+				{
+					"en": "November 2026 - Yes and No buttons: Removed flexbox from the fieldset and use the md column widths at all larger screen sizes, so the buttons stay beside the question in Safari.",
+					"fr": "Novembre 2026 - Boutons Oui et Non&nbsp;: Retrait de flexbox du fieldset et utilisation des largeurs de colonnes md sur tous les grands écrans, pour que les boutons restent à côté de la question dans Safari."
+				},
 				{
 					"en": "March 2026 - PII Modal popup: Updated the popup text, removed the 'Submit comment' button if PII detected",
 					"fr": "Mars 2026 - Fenêtre modale de gestion des données personnelles : Le texte de la fenêtre a été mis à jour et le bouton « Envoyer un commentaire » a été supprimé si des données personnelles étaient détectées"
@@ -488,7 +496,7 @@
 		},
 		{
 			"@id": "_:implement_pft",
-			"iteration": "_:iteration_pft_4",
+			"iteration": "_:iteration_pft_5",
 			"name": {
 				"en": "Standard (wet-boew)",
 				"fr": "Standard (wet-boew)"
@@ -564,7 +572,7 @@
 		},
 		{
 			"@id": "_:implement_pft_gcweb",
-			"iteration": "_:iteration_pft_4",
+			"iteration": "_:iteration_pft_5",
 			"name": {
 				"en": "GCWeb Jekyll",
 				"fr": "GCWeb Jekyll"
@@ -604,7 +612,7 @@
 		},
 		{
 			"@id": "_:implement_pft_upgrade_rap",
-			"iteration": "_:iteration_pft_4",
+			"iteration": "_:iteration_pft_5",
 			"name": {
 				"en": "Upgrade from RAP",
 				"fr": "Mise à jour à partir de SUP"
@@ -626,7 +634,7 @@
 		},
 		{
 			"@id": "_:implement_pft_mws_author",
-			"iteration": "_:iteration_pft_4",
+			"iteration": "_:iteration_pft_5",
 			"name": {
 				"en": "MWS users",
 				"fr": "Utilisateur SWG"
@@ -652,7 +660,7 @@
 		},
 		{
 			"@id": "_:implement_pft_contact",
-			"iteration": "_:iteration_pft_4",
+			"iteration": "_:iteration_pft_5",
 			"name": {
 				"en": "Standard (WET-BOEW)",
 				"fr": "Standard (WET-BOEW)"
@@ -728,7 +736,7 @@
 		},
 		{
 			"@id": "_:implement_pft_contact_gcweb",
-			"iteration": "_:iteration_pft_4",
+			"iteration": "_:iteration_pft_5",
 			"name": {
 				"en": "GCWeb Jekyll",
 				"fr": "GCWeb Jekyll"
@@ -774,7 +782,7 @@
 			"@id": "_:cs_pft_container",
 			"name": "GC feedback with AJAX",
 			"status": "stable",
-			"baseOnIteration": "_:iteration_pft_4",
+			"baseOnIteration": "_:iteration_pft_5",
 			"detectableBy": ".pagedetails .wb-disable-allow[data-ajax-replace*=feedback]",
 			"layout": [
 				"At the top-left column in the page details component",
@@ -825,7 +833,7 @@
 			"@id": "_:cs_pft_ajax",
 			"name": "GC feedback AJAX file",
 			"status": "stable",
-			"baseOnIteration": "_:iteration_pft_4",
+			"baseOnIteration": "_:iteration_pft_5",
 			"dependOnChangeSet": "_:cs_pft_container",
 			"detectableBy": "<div class=\"gc-pft\">",
 			"layout": [
@@ -1136,6 +1144,16 @@
 	],
 	"iteration": [
 		{
+			"@id": "_:iteration_pft_5",
+			"name": "GC feedback - Iteration 5",
+			"date": "2026-11",
+			"detectableBy": "#gc-pft .gc-pft-btns:not(.d-sm-flex)",
+			"fixes": [
+				"Keep the Yes and No buttons beside the question in Safari: removed flexbox from the fieldset and use the md column widths at all larger screen sizes."
+			],
+			"predecessor": "_:iteration_pft_4"
+		},
+		{
 			"@id": "_:iteration_pft_4",
 			"name": "GC feedback - Iteration 4",
 			"date": "2026-03",
@@ -1143,6 +1161,7 @@
 			"fixes": [
 				"Keep visual output after increase of forms font-size."
 			],
+			"successor": "_:iteration_pft_5",
 			"predecessor": "_:iteration_pft_3"
 		},
 		{
