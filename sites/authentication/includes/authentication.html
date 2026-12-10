@@ -7,18 +7,33 @@
 		{%- endunless -%}
 	</h2>
 {%- if page.auth.type == "contextual" -%}
-	{% assign label = page.auth.label | truncate: 12, "" %}
-	{% assign labelExtended = page.auth.labelExtended | truncate: 25, "" %}
-	<a class="btn btn-primary" href="{{ page.auth.link }}">
-	{%- if label and labelExtended -%}
-			<span class="visible-xs">{{ label }}</span>
-			<span class="hidden-xs">{{ labelExtended }}</span>
-	{%- elsif label -%}
-		{{ label }}
+	{%- if page.nomenu -%}
+		{% assign label = page.auth.label | truncate: 12, "" %}
+		{% assign labelExtended = page.auth.labelExtended | truncate: 25, "" %}
+		<gcds-button class="btn btn-primary" href="{{ page.auth.link }}" type="link">
+		{%- if label and labelExtended -%}
+				<span class="visible-xs">{{ label }}</span>
+				<span class="hidden-xs">{{ labelExtended }}</span>
+		{%- elsif label -%}
+			{{ label }}
+		{%- else -%}
+			{{ i18nText-signIn }}
+		{% endif %}
+		</gcds-button>
 	{%- else -%}
-		{{ i18nText-signIn }}
+		{% assign label = page.auth.label | truncate: 12, "" %}
+		{% assign labelExtended = page.auth.labelExtended | truncate: 25, "" %}
+		<a class="btn btn-primary" href="{{ page.auth.link }}">
+		{%- if label and labelExtended -%}
+				<span class="visible-xs">{{ label }}</span>
+				<span class="hidden-xs">{{ labelExtended }}</span>
+		{%- elsif label -%}
+			{{ label }}
+		{%- else -%}
+			{{ i18nText-signIn }}
+		{% endif %}
+		</a>
 	{% endif %}
-	</a>
 {%- elsif page.auth.type == "signedoff" -%}
 		<button class="btn btn-default" type="button">{{ i18nText-signOnRegister }}</button>
 		<button class="btn btn-primary" type="button">{{ i18nText-signIn }}</button>
