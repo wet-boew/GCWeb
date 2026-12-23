@@ -1,0 +1,404 @@
+---
+layout: default
+---
+{%- comment -%}
+	Shared by the assessment_wrote_en-* layouts. They provide the localized content and the empty
+	[data-report-*] containers, the script below fills them from the JSON-LD report.
+
+	GCDS is loaded here because gcds-table requires 1.3.0 or later, while gcdsloader.js loads the
+	version set in package.json (1.0.0). Use the loader instead once that version is updated.
+{%- endcomment -%}
+<link rel="stylesheet" href="https://cdn.design-system.canada.ca/@gcds-core/components@1.4.0/dist/gcds/gcds.css" integrity="sha384-ciEmHZaNfd4iF1I274zPNm5UUTUX5iPuj17AXjg6meZ/YEXa28VQp9HG8+PFAeA3" crossorigin="anonymous">
+<script type="module" src="https://cdn.design-system.canada.ca/@gcds-core/components@1.4.0/dist/gcds/gcds.esm.js" integrity="sha384-Z9n2/KxjcH9WF2EGGZByNaPlgUQ49fXkmJ8oudTFQI7rbxF33bEOxuNMQosD4/Sv" crossorigin="anonymous"></script>
+
+<div data-report="{{ page.reportURL }}">
+{{ content }}
+</div>
+
+<script>
+( function( document ) {
+"use strict";
+
+const labelsUrl = "https://wet-boew.github.io/vocab/labels/2023/acr-methodology.json",
+	lang = document.documentElement.lang === "fr" ? "fr" : "en",
+	reportLang = "en", // Language in which the reports are written
+	none = "—",
+	outcomes = [ "passed", "failed", "cantTell", "inapplicable", "untested" ],
+	i18n = {
+		en: {
+			colon: ": ",
+			title: "Title of the assessment",
+			url: "URL of the page being assessed",
+			urls: "URLs of the pages being assessed",
+			scope: "Scope of the assessment",
+			assessor: "Assessor name",
+			organization: "Organization or institution",
+			github: "GitHub profile URL",
+			profile: "Profile URL",
+			date: "Date of assessment",
+			standard: "Conformance target",
+			notes: "Summary of the assessment",
+			selector: "CSS selector",
+			parts: "Subparts of the subject",
+			expertise: "Suggested expertise to involve",
+			ruleset: "Ruleset",
+			passed: "Passed",
+			failed: "Failed",
+			cantTell: "Cannot tell",
+			inapplicable: "N/A",
+			untested: "Not evaluated",
+			criterion: "Success criterion",
+			level: "Level",
+			outcome: "Outcome",
+			mode: "Test mode",
+			observations: "Observations",
+			applicability: "Applicability",
+			severity: "Severity",
+			relevancy: "Relevance",
+			details: "Detailed results",
+			attachment: "Attachment",
+			download: "Download attachment",
+			caption: "Results by success criterion",
+			errorTitle: "The report could not be loaded",
+			errorBody: "Reload the page, or consult the report in its native JSON-LD format."
+		},
+		fr: {
+			colon: " : ",
+			title: "Titre de l'évaluation",
+			url: "URL de la page évaluée",
+			urls: "URL des pages évaluées",
+			scope: "Portée de l'évaluation",
+			assessor: "Nom de la personne qui a fait l'évaluation",
+			organization: "Organisation ou institution",
+			github: "URL du profil GitHub",
+			profile: "URL du profil",
+			date: "Date de l'évaluation",
+			standard: "Cible de conformité",
+			notes: "Sommaire de l'évaluation",
+			selector: "Sélecteur CSS",
+			parts: "Parties du sujet",
+			expertise: "Expertise suggérée",
+			ruleset: "Ensemble de règles",
+			passed: "Réussi",
+			failed: "Échoué",
+			cantTell: "Impossible à déterminer",
+			inapplicable: "S/O",
+			untested: "Non évalué",
+			criterion: "Critère de succès",
+			level: "Niveau",
+			outcome: "Résultat",
+			mode: "Mode de test",
+			observations: "Observations",
+			applicability: "Portée",
+			severity: "Importance",
+			relevancy: "Pertinence",
+			details: "Résultats détaillés",
+			attachment: "Pièce jointe",
+			download: "Télécharger la pièce jointe",
+			caption: "Résultats par critère de succès",
+			errorTitle: "Le rapport n'a pas pu être chargé",
+			errorBody: "Rechargez la page ou consultez le rapport dans son état d'origine en JSON-LD."
+		}
+	}[ lang ],
+
+	// Identifiers used by some older reports which do not exist in the vocabulary
+	testAliases = {
+		"images-of-text": "image-of-text",
+		"audio-only-and-video-only": "audio-only-and-video-only-prerecorded",
+		"bynot-tested-blocks": "bypass-blocks"
+	},
+	outcomeAliases = {
+		pass: "passed",
+		fail: "failed",
+		"further discussion": "cantTell"
+	},
+
+	// Labels missing from, or wrongly numbered in, the vocabulary
+	testLabels = {
+		en: {
+			"redundant-entry": "SC 3.3.7 Redundant Entry (Level A)",
+			"axe_core": "Automated testing with axe-core"
+		},
+		fr: {
+			"error-prevention-legal-financial-data": "SC 3.3.4 Prévention des erreurs (juridiques, financières, de données) (Niveau AA)",
+			"redundant-entry": "SC 3.3.7 Entrée redondante (Niveau A)",
+			"axe_core": "Test automatisé avec axe-core"
+		}
+	}[ lang ],
+	styles = `
+		.report-details { max-width: 75ch; overflow-wrap: anywhere; }
+		.report-details ul { margin-bottom: 0; }
+		.report-summary { display: flex; flex-wrap: wrap; gap: var(--gcds-spacing-300); margin: 0 0 var(--gcds-spacing-500); }
+		.report-summary > div { border: var(--gcds-border-width-sm) solid var(--gcds-border-default); flex: 1 1 8rem; padding: var(--gcds-spacing-300); }
+		.report-summary dt { font: var(--gcds-font-text-small); }
+		.report-summary dd { font: var(--gcds-font-h3); margin: 0; }
+		.report-observations > * { margin: 0 0 var(--gcds-spacing-100); }
+		.report-observations > :last-child { margin-bottom: 0; }
+		.report-observations p { overflow-wrap: anywhere; white-space: pre-line; }
+		.report-observations gcds-details { --gcds-details-font-desktop: var(--gcds-table-font); --gcds-details-font-mobile: var(--gcds-table-font); }
+		.report-observations pre { max-height: 20rem; overflow: auto; }
+	`;
+
+let labels = {};
+
+const toArray = ( value ) => Array.isArray( value ) ? value : value ? [ value ] : [],
+
+	// "wbv:acr#sufficient" and "acr:sufficient" to "sufficient"
+	getFragment = ( iri ) => String( iri || "" ).replace( /^.*[:/#]/, "" ).trim(),
+
+	getLabel = ( group, iri ) => ( labels[ group ]?.[ lang ] || {} )[ iri ],
+
+	// The report's content is always added as text, it may contain code samples
+	create = ( tag, attributes, ...children ) => {
+		const elm = document.createElement( tag );
+
+		Object.entries( attributes || {} ).forEach( ( [ name, value ] ) => elm.setAttribute( name, value ) );
+		elm.append( ...children );
+
+		return elm;
+	},
+
+	createReportText = ( value ) => {
+		const text = String( value ).trim().replace( /&lt;/g, "<" ).replace( /&gt;/g, ">" ).replace( /&amp;/g, "&" );
+
+		return lang === reportLang ? text : create( "span", { lang: reportLang }, text );
+	},
+
+	createLink = ( url ) => {
+		const href = /^[a-z]+:/i.test( url ) ? url : "https://" + url;
+
+		return create( "gcds-link", { href: href, external: "" }, url );
+	},
+
+	createList = ( items ) => create( "ul", {}, ...items.map( ( item ) => create( "li", {}, item ) ) ),
+
+	formatDate = ( value ) => {
+		const match = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec( value );
+
+		return match ?
+			new Intl.DateTimeFormat( lang + "-CA", { dateStyle: "long" } ).format( new Date( match[ 1 ], match[ 2 ] - 1, match[ 3 ] ) ) :
+			value;
+	},
+
+	getOutcome = ( result ) => {
+		const id = getFragment( result[ "earl:outcome" ] ).toLowerCase();
+
+		return outcomeAliases[ id ] || outcomes.find( ( outcome ) => outcome.toLowerCase() === id ) || "untested";
+	},
+
+	getTest = ( iri ) => {
+		const id = getFragment( iri ),
+			slug = id.toLowerCase().replace( /[(),]/g, "" ).replace( /\s+/g, "-" ),
+			key = testAliases[ slug ] || slug,
+			label = testLabels[ key ] ||
+				getLabel( "earl:TestCriterion", iri ) ||
+				getLabel( "earl:TestCriterion", "WCAG21:" + key ) ||
+				getLabel( "earl:TestCriterion", "WCAG22:" + key ) ||
+				id.charAt( 0 ).toUpperCase() + id.slice( 1 ).replace( /-/g, " " ),
+			match = /SC (\d+\.\d+\.\d+ .+) \((?:Level|Niveau) (A+)\)\s*$/.exec( label );
+
+		return {
+			name: match ? match[ 1 ] : label,
+			level: match ? match[ 2 ] : none
+		};
+	},
+
+	getMode = ( iri ) => /^(earl:unknownMode)?$/.test( iri || "" ) ? none : getLabel( "earl:TestMode", iri ) || getFragment( iri ),
+
+	// Severity and relevance, only when specified
+	getQualifiers = ( result ) => [
+		[ "severity", "acr:SeverityValue", result[ "acr:severity" ] ],
+		[ "relevancy", "acr:RelevancyValue", result[ "acr:relevancy" ] ]
+	].flatMap( ( [ name, group, iri ] ) => {
+		const id = getFragment( iri ),
+			variants = [
+				iri,
+				"wbv:acr#" + id,
+				"acr:" + name + id.charAt( 0 ).toUpperCase() + id.slice( 1 ),
+				"wbv:acr#" + name + id.charAt( 0 ).toUpperCase() + id.slice( 1 )
+			];
+
+		return !id || /^no[A-Z]/.test( id ) ?
+			[] :
+			i18n[ name ] + i18n.colon + ( variants.map( ( variant ) => getLabel( group, variant ) ).find( Boolean ) || id );
+	} ),
+
+	createDetails = ( title, ...children ) => create( "gcds-details", { "details-title": title }, ...children ),
+
+	createAttachment = ( asset ) => {
+		const content = asset[ "acr:content" ] || asset,
+			value = content[ "@value" ] ?? content,
+			title = asset[ "dct:title" ] || "";
+
+		if ( asset[ "@type" ] === "acr:AttachmentImage" ) {
+			return createDetails(
+				i18n.attachment,
+				create( "img", { src: value, alt: title, lang: reportLang, class: "img-responsive" } ),
+				create( "p", {}, create( "a", { href: value, download: "" }, i18n.download ) )
+			);
+		}
+
+		if ( typeof value === "string" && /^https?:\S+$/.test( value ) ) {
+			return create( "p", {}, create( "a", { href: value, download: "" }, title || i18n.download ) );
+		}
+
+		return createDetails(
+			i18n.attachment,
+			...( title ? [ create( "p", {}, createReportText( title ) ) ] : [] ),
+			create( "pre", { tabindex: "0" }, create( "code", {}, typeof value === "string" ? value : JSON.stringify( value, null, 2 ) ) )
+		);
+	},
+
+	createObservations = ( result ) => {
+		const observations = create( "div", { class: "report-observations" } ),
+			applicability = result[ "earl:subject" ]?.[ "dct:description" ],
+			qualifiers = getQualifiers( result ),
+			details = toArray( result[ "earl:result" ] );
+
+		if ( applicability ) {
+			observations.append( create( "p", {}, i18n.applicability + i18n.colon, createReportText( applicability ) ) );
+		}
+		if ( result[ "dct:description" ]?.trim() ) {
+			observations.append( create( "p", {}, createReportText( result[ "dct:description" ] ) ) );
+		}
+		if ( qualifiers.length ) {
+			observations.append( create( "p", {}, qualifiers.join( " — " ) ) );
+		}
+		if ( details.length ) {
+			observations.append( createDetails( `${ i18n.details } (${ details.length })`, createList( details.map( ( detail ) => {
+				const item = document.createDocumentFragment(),
+					info = [ i18n[ getOutcome( detail ) ], ...getQualifiers( detail ) ].join( ", " );
+
+				item.append( `${ getTest( detail[ "earl:test" ] ).name } (${ info })` );
+				if ( detail[ "dct:description" ] ) {
+					item.append( i18n.colon, createReportText( detail[ "dct:description" ] ) );
+				}
+
+				return item;
+			} ) ) ) );
+		}
+		observations.append( ...toArray( result[ "acr:asset" ] ).map( createAttachment ) );
+
+		return observations;
+	},
+
+	renderDetails = ( container, report ) => {
+		const subject = report[ "earl:subject" ] || {},
+			assertor = report[ "earl:assertedBy" ] || {},
+			mainAssertor = assertor[ "earl:mainAssertor" ],
+			assessor = mainAssertor || assertor,
+			homepage = assessor[ "foaf:homepage" ],
+			urls = toArray( subject[ "dct:references" ] ),
+			standard = report[ "acr:standard" ] || "",
+			wcagVersion = /\/TR\/WCAG(\d)(\d)\/?$/.exec( standard ),
+			option = getLabel( "acr:ConformanceOption", report[ "acr:conformanceOption" ] ),
+			addDetail = ( label, ...value ) => {
+				if ( value.length && value[ 0 ] ) {
+					container.append( create( "gcds-text", { "margin-bottom": "200" }, create( "strong", {}, label + i18n.colon ), ...value ) );
+				}
+			},
+			addReportText = ( label, value ) => value?.trim() && addDetail( label, createReportText( value ) );
+
+		addReportText( i18n.title, report[ "dct:title" ] );
+		addDetail( urls.length > 1 ? i18n.urls : i18n.url, urls.length > 1 ? createList( urls.map( createLink ) ) : urls[ 0 ] && createLink( urls[ 0 ] ) );
+		addReportText( i18n.scope, subject[ "dct:description" ] );
+		addDetail( i18n.assessor, assessor[ "foaf:name" ] );
+		addDetail( i18n.organization, mainAssertor && assertor[ "foaf:name" ] );
+		addDetail( /github\.com/.test( homepage ) ? i18n.github : i18n.profile, homepage && createLink( homepage ) );
+		addDetail( i18n.date, report[ "dct:date" ] && formatDate( report[ "dct:date" ] ) );
+		addDetail( i18n.standard, ( wcagVersion ? `WCAG ${ wcagVersion[ 1 ] }.${ wcagVersion[ 2 ] }` : getLabel( "acr:ConformanceStandard", standard ) || standard ) + ( option ? ` (${ option })` : "" ) );
+		addReportText( i18n.notes, report[ "dct:description" ] );
+		addDetail( i18n.selector, subject[ "earl:pointer" ]?.[ "@value" ] && create( "code", {}, subject[ "earl:pointer" ][ "@value" ] ) );
+		addDetail( i18n.parts, toArray( subject[ "dct:hasPart" ] ).length && createList( toArray( subject[ "dct:hasPart" ] ).map( ( part ) => {
+			const selector = part[ "earl:pointer" ]?.[ "@value" ];
+
+			return create( "span", {}, createReportText( part[ "dct:description" ] || "" ), ...( selector ? [ " ", create( "code", {}, selector ) ] : [] ) );
+		} ) ) );
+		addDetail( i18n.expertise, toArray( report[ "acr:involvesExpertise" ] ).map( ( topic ) => getLabel( "acr:Topic", topic ) || getFragment( topic ) ).join( ", " ) );
+		addDetail( i18n.ruleset, report[ "dct:source" ] && create( "code", {}, report[ "dct:source" ] ) );
+	},
+
+	renderSummary = ( container, results ) => {
+		container.append( create( "dl", { class: "report-summary" }, ...outcomes.map( ( outcome ) =>
+			create( "div", {},
+				create( "dt", {}, i18n[ outcome ] ),
+				create( "dd", {}, results.filter( ( result ) => getOutcome( result ) === outcome ).length )
+			)
+		) ) );
+	},
+
+	renderResults = ( container, results ) => {
+		const table = create( "gcds-table", { sort: "", filter: "" }, create( "span", { slot: "caption", class: "wb-inv" }, i18n.caption ) );
+
+		table.columns = [
+			{ field: "criterion", header: i18n.criterion, rowHeader: true, sort: true },
+			{ field: "level", header: i18n.level, sort: true },
+			{ field: "outcome", header: i18n.outcome, sort: true },
+			{ field: "mode", header: i18n.mode, sort: false },
+			{ field: "observations", header: i18n.observations, sort: false, slotted: true }
+		];
+		table.data = results.map( ( result, index ) => {
+			const test = getTest( result[ "earl:test" ] ),
+				observations = createObservations( result );
+
+			// The slot is what is displayed. The text is used by the filter, without the source
+			// code of the attachments, and is displayed when there is no slot for the cell.
+			if ( observations.childElementCount ) {
+				observations.slot = `cell-${ index }-observations`;
+				table.append( observations );
+			}
+
+			return {
+				criterion: test.name,
+				level: test.level,
+				outcome: i18n[ getOutcome( result ) ],
+				mode: getMode( result[ "earl:mode" ] ),
+				observations: Array.from( observations.querySelectorAll( "p, li" ), ( elm ) => elm.textContent ).join( " " ) || none
+			};
+		} );
+
+		container.append( table );
+	},
+
+	fetchJSON = async( url ) => {
+		const response = await fetch( url );
+
+		if ( !response.ok ) {
+			throw new Error( `${ response.status } ${ url }` );
+		}
+
+		return response.json();
+	},
+
+	render = async( root ) => {
+		const getContainer = ( name ) => root.querySelector( `[data-report-${ name }]` );
+
+		document.head.append( create( "style", {}, styles ) );
+
+		try {
+			const [ report, vocabulary ] = await Promise.all( [
+					fetchJSON( root.dataset.report ),
+
+					// The report is still readable without its labels
+					fetchJSON( labelsUrl ).catch( () => ( {} ) )
+				] ),
+				results = toArray( report[ "earl:result" ] );
+
+			labels = vocabulary;
+			renderDetails( getContainer( "details" ), report );
+			renderSummary( getContainer( "summary" ), results );
+			renderResults( getContainer( "results" ), results );
+		} catch ( error ) {
+			console.error( error );
+			getContainer( "body" ).replaceChildren( create(
+				"gcds-notice",
+				{ "notice-role": "danger", "notice-title": i18n.errorTitle, "notice-title-tag": "h2" },
+				create( "gcds-text", { "margin-bottom": "0" }, i18n.errorBody )
+			) );
+		}
+	};
+
+render( document.querySelector( "[data-report]" ) );
+
+} )( document );
+</script>
